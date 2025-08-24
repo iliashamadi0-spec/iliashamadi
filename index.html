@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>المحرر الشامل 2026</title>
+    
+    <style>
+        :root {
+            --bg-color: #1e1e1e;
+            --panel-bg: #252526;
+            --border-color: #3e3e42;
+            --text-color: #d4d4d4;
+            --btn-bg: #007acc;
+            --btn-hover-bg: #005f99;
+            --delete-btn-bg: #cc3333;
+            --delete-btn-hover-bg: #a62929;
+            --header-height: 60px;
+            --footer-height: 40px;
+        }
+
+        body {
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            height: 100vh;
+            padding: 0;
+            box-sizing: border-box;
+            overflow: hidden;
+            text-align: right;
+            direction: rtl;
+        }
+        
+        /* شاشة الترحيب */
+        #splash-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #1e1e1e;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            opacity: 1;
+            transition: opacity 1s ease-in-out, visibility 1s ease-in-out;
+        }
+        
+        #splash-screen.fade-out {
+            opacity: 0;
+            visibility: hidden;
+        }
+        
+        #splash-screen img {
+            max-width: 80%;
+            max-height: 80%;
+            object-fit: contain;
+        }
+
+        .header {
+            width: 100%;
+            height: var(--header-height);
+            background-color: var(--panel-bg);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+            box-sizing: border-box;
+        }
+
+        .header-title {
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .lang-select {
+            padding: 8px;
+            border-radius: 5px;
+            border: 1px solid var(--border-color);
+            background-color: var(--panel-bg);
+            color: var(--text-color);
+            font-size: 14px;
+        }
+
+        .dropdown {
+            position: relative;
+            display: inline-block;
+        }
+        
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            background-color: var(--panel-bg);
+            min-width: 250px;
+            box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.5);
+            z-index: 1;
+            right: 0;
+            border-radius: 5px;
+            overflow: hidden;
+            text-align: right;
+            direction: rtl;
+        }
+
+        .dropdown-content p, .dropdown-content a, .dropdown-content button {
+            color: var(--text-color);
+            padding: 12px 16px;
+            text-decoration: none;
+            display: block;
+            border: none;
+            width: 100%;
+            background-color: transparent;
+            text-align: right;
+            cursor: pointer;
+        }
+        
+        .dropdown-content p {
+            margin: 0;
+            font-size: 14px;
+        }
+
+        .dropdown-content button:hover {
+            background-color: var(--border-color);
+        }
+        
+        .dropdown:hover .dropdown-content {
+            display: block;
+        }
+
+        .container {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            height: calc(100vh - var(--header-height) - var(--footer-height));
+            max-width: 1400px;
+            max-height: 900px;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .editor-container {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            background-color: var(--panel-bg);
+        }
+
+        #editor {
+            flex-grow: 1;
+            width: 100%;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            padding: 10px;
+            background-color: var(--panel-bg);
+            border-top: 1px solid var(--border-color);
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .control-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        .control-btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 5px;
+            background-color: var(--btn-bg);
+            color: white;
+            font-size: 14px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .control-btn:hover {
+            background-color: var(--btn-hover-bg);
+        }
+
+        .delete-btn {
+            background-color: var(--delete-btn-bg);
+        }
+
+        .delete-btn:hover {
+            background-color: var(--delete-btn-hover-bg);
+        }
+
+        .language-select {
+            padding: 8px;
+            border-radius: 5px;
+            border: 1px solid var(--border-color);
+            background-color: var(--panel-bg);
+            color: var(--text-color);
+            font-size: 14px;
+            flex-grow: 1;
+            min-width: 120px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 100;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-content {
+            background-color: #fefefe;
+            margin: auto;
+            padding: 20px;
+            border-radius: 10px;
+            width: 90%;
+            height: 90%;
+            position: relative;
+        }
+        
+        .modal-close-btn {
+            color: #aaa;
+            position: absolute;
+            top: 10px;
+            right: 20px;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        
+        .modal-close-btn:hover,
+        .modal-close-btn:focus {
+            color: #000;
+            text-decoration: none;
+        }
+        
+        .modal-iframe {
+            width: 100%;
+            height: calc(100% - 40px);
+            border: none;
+        }
+
+        .footer {
+            width: 100%;
+            height: var(--footer-height);
+            background-color: var(--panel-bg);
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 12px;
+            color: #888;
+        }
+
+        @media (max-width: 768px) {
+            .controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .control-group {
+                width: 100%;
+                justify-content: space-around;
+            }
+
+            .control-btn, .language-select {
+                flex-grow: 1;
+                text-align: center;
+            }
+
+            .dropdown-content {
+                position: fixed;
+                top: 60px;
+                left: 0;
+                right: auto !important;
+                width: 100%;
+                min-width: 100%;
+                border-radius: 0;
+                box-shadow: none;
+                text-align: center;
+                direction: ltr;
+            }
+
+            .dropdown-content button {
+                text-align: center;
+            }
+
+            .dropdown:hover .dropdown-content {
+                display: flex;
+                flex-direction: column;
+                align-items: stretch;
+            }
+        }
+    </style>
+<!doctype html>
+<html lang="ar">
+    <head>
+        <title>محرر 2026</title>
+        <style>
+            body {
+                font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+                margin: 0;
+                padding: 0;
+            }
+            .header {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                padding: 10px;
+                background-color: #333333;
+                color: white;
+            }
+            .header-title {
+                font-size: 18px;
+            }
+            .header-right {
+                display: flex;
+                align-items: center;
+            }
+            .lang-select {
+                margin-right: 10px;
+                padding: 5px;
+                border-radius: 5px;
+            }
+            .dropdown {
+                position: relative;
+                display: inline-block;
+            }
+            .dropdown-content {
+                display: none;
+                position: absolute;
+                right: 0;
+                background-color: #333333;
+                min-width: 160px;
+                box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.2);
+                z-index: 1;
+                border-radius: 8px;
+                overflow: hidden;
+            }
+            .dropdown-content button {
+                background-color: #333333;
+                color: white;
+                padding: 12px 16px;
+                text-decoration: none;
+                display: block;
+                border: none;
+                width: 100%;
+                text-align: left;
+                cursor: pointer;
+            }
+            .dropdown-content button:hover {
+                background-color: #444444;
+            }
+            .dropdown:hover .dropdown-content {
+                display: block;
+            }
+            .dropbtn {
+                background-color: #333333;
+                color: white;
+                padding: 10px 15px;
+                font-size: 16px;
+                border: none;
+                cursor: pointer;
+                border-radius: 8px;
+            }
+        </style>
+    </head>
+    <body>
+        <div id="splash-screen">
+            <img src="https://l.top4top.io/p_35228brcd0.jpg" alt="صورة البرنامج">
+        </div>
+
+        <header class="header">
+            <div class="header-title" id="pageTitle">محرر 2026</div>
+            <div class="header-right">
+                <select id="lang-switcher" class="lang-select">
+                    <option value="ar">عربي</option>
+                    <option value="en">English</option>
+                    <option value="fr">Français</option>
+                </select>
+                <div class="dropdown">
+                    <button class="dropbtn" id="dropdownBtn">القائمة</button>
+                    <div class="dropdown-content">
+                        <button id="contactBtn" onclick="window.location.href='tel:+213778617147'">الاتصال بنا</button>
+                        <button id="emailBtn" onclick="window.location.href='mailto:juliandjellouli10@gmail.com'">راسلنا</button>
+                        <button id="aboutBtn" onclick="alert('أهلا ومرحبا بك عزيزي المستخدم\nأنا فرد أسعى لتطوير التكنولوجي ومساعدة المجتمع في تلبية ماجياتهم اليومية\nأنا لست شركة مختصة في هذا المجال ولست عضو\nأنا شخص يريد أن يحقق طموحاته وخبراته المكتسبة وتجسيدها على أرض الواقع\nوشكرا لك على تحميل التطبيق وأرجو تقيمنا')">معلومات عنا</button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+    <div class="container">
+        <div class="editor-container">
+            <div id="editor"></div>
+            <div class="controls">
+                <select id="language-select" class="language-select">
+                    <option value="html" selected>HTML</option>
+                    <option value="javascript">JavaScript</option>
+                    <option value="css">CSS</option>
+                    <option value="php">PHP</option>
+                    <option value="sql">SQL</option>
+                    <option value="python">Python</option>
+                    <option value="java">Java</option>
+                    <option value="csharp">C#</option>
+                    <option value="json">JSON</option>
+                    <option value="markdown">Markdown</option>
+                    <option value="kotlin">Kotlin</option>
+                    <option value="gradle">build.gradle (Project)</option>
+                    <option value="build_gradle_module">build.gradle (Module)</option>
+                    <option value="main_activity_kt">MainActivity.kt</option>
+                    <option value="game_view_kt">GameView.kt</option>
+                    <option value="fish_kt">Fish.kt</option>
+                    <option value="activity_main_xml">activity_main.xml</option>
+                    <option value="strings_xml">strings.xml</option>
+                    <option value="colors_xml">colors.xml</option>
+                    <option value="ruby">Ruby</option>
+                    <option value="go">Go</option>
+                    <option value="swift">Swift</option>
+                    <option value="rust">Rust</option>
+                </select>
+                <div class="control-group">
+                    <button id="runBtn" class="control-btn">▶️ معاينة</button>
+                    <button id="saveBtn" class="control-btn">💾 حفظ</button>
+                    <button id="clearBtn" class="control-btn delete-btn">🗑️ حذف</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div id="previewModal" class="modal">
+        <div class="modal-content">
+            <span class="modal-close-btn">&times;</span>
+            <iframe id="preview-frame" class="modal-iframe"></iframe>
+        </div>
+    </div>
+    
+    <footer class="footer" id="footerText">
+        © 2026 Juliandjellouli.Dz - كل الحقوق محفوظة.
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/monaco-editor@0.29.1/min/vs/loader.js"></script>
+
+    <script>
+        document.addEventListener('dblclick', function(event) {
+            event.preventDefault();
+        }, { passive: false });
+        
+        document.addEventListener('touchstart', function(event) {
+            if (event.touches.length > 1) {
+                event.preventDefault();
+            }
+        }, { passive: false });
+
+        // إخفاء شاشة الترحيب بعد 3 ثوانٍ
+        window.addEventListener('load', () => {
+            const splashScreen = document.getElementById('splash-screen');
+            setTimeout(() => {
+                splashScreen.classList.add('fade-out');
+            }, 3000);
+        });
+
+        require.config({
+            paths: {
+                'vs': 'https://cdn.jsdelivr.net/npm/monaco-editor@0.29.1/min/vs'
+            }
+        });
+
+        let editor;
+        const defaultCode = {
+            html: `<!DOCTYPE html>
+<html>
+<head>
+    <title>صفحة تجريبية</title>
+</head>
+<body>
+    <h1>مرحباً بالعالم!</h1>
+    <p>هذا كود HTML.</p>
+</body>
+</html>`,
+            javascript: `// هذا كود JavaScript
+function greet(name) {
+    console.log("Hello, " + name + "!");
+}
+greet("World");`,
+            css: `/* هذا كود CSS */
+body {
+    background-color: #f0f0f0;
+    color: #333;
+}`,
+            php: `<?php
+// هذا كود PHP
+echo "مرحباً بالعالم!";
+?>`,
+            sql: `-- هذا استعلام SQL
+CREATE TABLE users (
+    id INT(6) UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    firstname VARCHAR(30) NOT NULL,
+    lastname VARCHAR(30) NOT NULL,
+    email VARCHAR(50),
+    reg_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);`,
+            python: `# هذا كود Python
+def greet(name):
+    return f"Hello, {name}!"
+
+print(greet("World"))`,
+            java: `// هذا كود Java
+public class Main {
+    public static void main(String[] args) {
+        System.out.println("Hello, World!");
+    }
+}`,
+            csharp: `// هذا كود C#
+using System;
+
+class Program
+{
+    static void Main()
+    {
+        Console.WriteLine("Hello, World!");
+    }
+}`,
+            json: `// هذا كود JSON
+{
+    "name": "محرر أكواد",
+    "version": "1.0",
+    "isProfessional": true
+}`,
+            markdown: `## هذا كود Markdown
+# عنوان كبير
+
+- قائمة
+- نقطة
+`,
+            kotlin: `// هذا كود Kotlin
+fun main() {
+    println("Hello, World!")
+}`,
+            gradle: `// هذا كود Gradle (Groovy DSL) للمشروع
+buildscript {
+    repositories {
+        google()
+        mavenCentral()
+    }
+    dependencies {
+        classpath "com.android.tools.build:gradle:4.2.2"
+        classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:1.5.31"
+    }
+}`,
+            build_gradle_module: `// هذا كود Gradle (Groovy DSL) للوحدة
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+}
+
+android {
+    compileSdkVersion 30
+    defaultConfig {
+        applicationId "com.example.myapp"
+        minSdkVersion 21
+        targetSdkVersion 30
+        versionCode 1
+        versionName "1.0"
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+        debug {
+            // Your debug settings here
+        }
+    }
+}
+
+dependencies {
+    implementation 'androidx.core:core-ktx:1.6.0'
+    implementation 'androidx.appcompat:appcompat:1.3.1'
+    implementation 'com.google.android.material:material:1.4.0'
+}`,
+            main_activity_kt: `// هذا نموذج لملف MainActivity.kt
+package com.example.myapp
+
+import androidx.appcompat.app.AppCompatActivity
+import android.os.Bundle
+
+class MainActivity : AppCompatActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_main)
+    }
+}`,
+            game_view_kt: `// هذا نموذج لملف GameView.kt
+package com.example.mygame
+
+import android.content.Context
+import android.graphics.Canvas
+import android.view.View
+
+class GameView(context: Context) : View(context) {
+
+    override fun onDraw(canvas: Canvas?) {
+        super.onDraw(canvas)
+        // قم برسم عناصر اللعبة هنا
+    }
+}`,
+            fish_kt: `// هذا نموذج لملف Fish.kt
+package com.example.mygame
+
+import android.graphics.RectF
+
+class Fish(
+    var x: Float,
+    var y: Float,
+    var speed: Float
+) {
+    val rect = RectF()
+
+    fun update() {
+        x += speed
+        // تحديث موضع السمكة
+    }
+}`,
+            activity_main_xml: `<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    tools:context=".MainActivity">
+
+    <TextView
+        android:id="@+id/textView"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/hello_message"
+        android:textSize="24sp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintLeft_toLeftOf="parent"
+        app:layout_constraintRight_toRightOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>`,
+            strings_xml: `<resources>
+    <string name="app_name">My App</string>
+    <string name="hello_message">Hello from Android!</string>
+</resources>`,
+            colors_xml: `<resources>
+    <color name="purple_200">#FFBB86FC</color>
+    <color name="purple_500">#FF6200EE</color>
+    <color name="purple_700">#FF3700B3</color>
+    <color name="teal_200">#FF03DAC5</color>
+    <color name="teal_700">#FF018786</color>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+</resources>`,
+            ruby: `# هذا كود Ruby
+puts "Hello, World!"`,
+            go: `// هذا كود Go
+package main
+
+import "fmt"
+
+func main() {
+	fmt.Println("Hello, World!")
+}`,
+            swift: `// هذا كود Swift
+import Swift
+print("Hello, World!")`,
+            rust: `// هذا كود Rust
+fn main() {
+    println!("Hello, World!");
+}`
+        };
+
+        const fileExtensions = {
+            html: 'html',
+            javascript: 'js',
+            css: 'css',
+            php: 'php',
+            sql: 'sql',
+            python: 'py',
+            java: 'java',
+            csharp: 'cs',
+            json: 'json',
+            markdown: 'md',
+            kotlin: 'kt',
+            gradle: 'gradle',
+            build_gradle_module: 'gradle',
+            main_activity_kt: 'kt',
+            game_view_kt: 'kt',
+            fish_kt: 'kt',
+            activity_main_xml: 'xml',
+            strings_xml: 'xml',
+            colors_xml: 'xml',
+            ruby: 'rb',
+            go: 'go',
+            swift: 'swift',
+            rust: 'rs'
+        };
+
+        const translations = {
+            ar: {
+                title: "المحرر الشامل 2026",
+                dropdownBtn: "القائمة",
+                contactBtn: "الاتصال بنا",
+                emailBtn: "راسلنا",
+                aboutBtn: "معلومات عنا",
+                previewBtn: "▶️ معاينة",
+                saveBtn: "💾 حفظ",
+                deleteBtn: "🗑️ حذف",
+                copyright: "© 2026 Juliandjellouli.Dz - كل الحقوق محفوظة."
+            },
+            en: {
+                title: "The Comprehensive Editor 2026",
+                dropdownBtn: "Menu",
+                contactBtn: "Contact Us",
+                emailBtn: "Email Us",
+                aboutBtn: "About Us",
+                previewBtn: "▶️ Preview",
+                saveBtn: "💾 Save",
+                deleteBtn: "🗑️ Delete",
+                copyright: "© 2026 Juliandjellouli.Dz - All rights reserved."
+            },
+            fr: {
+                title: "L'éditeur complet 2026",
+                dropdownBtn: "Menu",
+                contactBtn: "Contactez-nous",
+                emailBtn: "Envoyez-nous un e-mail",
+                aboutBtn: "À propos de nous",
+                previewBtn: "▶️ Aperçu",
+                saveBtn: "💾 Enregistrer",
+                deleteBtn: "🗑️ Supprimer",
+                copyright: "© 2026 Juliandjellouli.Dz - Tous droits réservés."
+            }
+        };
+
+        function setLanguage(lang) {
+            document.getElementById('pageTitle').innerText = translations[lang].title;
+            document.getElementById('dropdownBtn').innerText = translations[lang].dropdownBtn;
+            document.getElementById('contactBtn').innerText = translations[lang].contactBtn;
+            document.getElementById('emailBtn').innerText = translations[lang].emailBtn;
+            document.getElementById('aboutBtn').innerText = translations[lang].aboutBtn;
+            document.getElementById('runBtn').innerText = translations[lang].previewBtn;
+            document.getElementById('saveBtn').innerText = translations[lang].saveBtn;
+            document.getElementById('clearBtn').innerText = translations[lang].deleteBtn;
+            document.getElementById('footerText').innerText = translations[lang].copyright;
+            
+            document.documentElement.lang = lang;
+
+            const body = document.body;
+            const dropdownContent = document.querySelector('.dropdown-content');
+            if (lang === 'ar') {
+                body.style.direction = 'rtl';
+                body.style.textAlign = 'right';
+                dropdownContent.style.right = '0';
+                dropdownContent.style.left = 'auto';
+            } else {
+                body.style.direction = 'ltr';
+                body.style.textAlign = 'left';
+                dropdownContent.style.left = '0';
+                dropdownContent.style.right = 'auto';
+            }
+        }
+
+        require(['vs/editor/editor.main'], function() {
+            editor = monaco.editor.create(document.getElementById('editor'), {
+                value: defaultCode.html,
+                language: 'html',
+                theme: 'vs-dark',
+                automaticLayout: true,
+                fontSize: 18,
+                wordWrap: 'on'
+            });
+
+            document.getElementById('editor').addEventListener('click', () => {
+                editor.focus();
+            });
+
+            const runBtn = document.getElementById('runBtn');
+            const saveBtn = document.getElementById('saveBtn');
+            const clearBtn = document.getElementById('clearBtn');
+            const previewModal = document.getElementById('previewModal');
+            const previewFrame = document.getElementById('preview-frame');
+            const closeBtn = document.querySelector('.modal-close-btn');
+            const codeLanguageSelect = document.getElementById('language-select');
+            const uiLanguageSelect = document.getElementById('lang-switcher');
+
+            codeLanguageSelect.addEventListener('change', () => {
+                const lang = codeLanguageSelect.value;
+                monaco.editor.setModelLanguage(editor.getModel(), lang);
+                editor.setValue(defaultCode[lang] || '');
+            });
+
+            uiLanguageSelect.addEventListener('change', (event) => {
+                setLanguage(event.target.value);
+            });
+
+            runBtn.addEventListener('click', () => {
+                const code = editor.getValue();
+                const doc = previewFrame.contentDocument || previewFrame.contentWindow.document;
+                doc.open();
+                doc.write(code);
+                doc.close();
+                previewModal.style.display = 'flex';
+            });
+
+            closeBtn.addEventListener('click', () => {
+                previewModal.style.display = 'none';
+            });
+
+            window.addEventListener('click', (event) => {
+                if (event.target == previewModal) {
+                    previewModal.style.display = 'none';
+                }
+            });
+
+            saveBtn.addEventListener('click', () => {
+                const code = editor.getValue();
+                const selectedLanguage = codeLanguageSelect.value;
+                const extension = fileExtensions[selectedLanguage] || 'txt';
+                let filename = `code.${extension}`;
+
+                if (selectedLanguage === 'html') {
+                    filename = 'index.html';
+                } else if (selectedLanguage === 'main_activity_kt') {
+                    filename = 'MainActivity.kt';
+                } else if (selectedLanguage === 'game_view_kt') {
+                    filename = 'GameView.kt';
+                } else if (selectedLanguage === 'fish_kt') {
+                    filename = 'Fish.kt';
+                } else if (selectedLanguage === 'activity_main_xml') {
+                    filename = 'activity_main.xml';
+                } else if (selectedLanguage === 'strings_xml') {
+                    filename = 'strings.xml';
+                } else if (selectedLanguage === 'colors_xml') {
+                    filename = 'colors.xml';
+                }
+
+                const blob = new Blob([code], { type: 'text/plain' });
+                const url = URL.createObjectURL(blob);
+
+                const a = document.createElement('a');
+                a.style.display = 'none';
+                a.href = url;
+                a.download = filename;
+
+                document.body.appendChild(a);
+                a.click();
+                
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            });
+            
+            clearBtn.addEventListener('click', () => {
+                editor.setValue('');
+            });
+            
+            setLanguage('ar');
+        });
+    </script>
+</body>
+</html>
